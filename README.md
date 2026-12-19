@@ -237,6 +237,3 @@ More: [test strategy](docs/test-strategy.md) · [architecture](docs/architecture
 GitHub: add your profile URL · LinkedIn: add your profile URL
 
 MIT License. Synthetic data only; the app is intentionally a local testing demo, not a production e-commerce backend.
-
-# PerfPipeline_end_to_end
-Automated API performance testing framework using Apache JMeter, Python, Flask, GitHub Actions and Azure DevOps with configurable performance quality gates and HTML reporting.
