@@ -1,0 +1,5 @@
+{
+  "average_ms": 500,
+  "p95_ms": 1000,
+  "error_pct": 1
+}

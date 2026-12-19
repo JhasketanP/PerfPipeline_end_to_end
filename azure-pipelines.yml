@@ -1,0 +1,74 @@
+trigger:
+  branches:
+    include: ['*']
+
+parameters:
+  - name: scenario
+    type: string
+    default: baseline
+    values: [baseline, load, stress, spike, endurance]
+  - name: users
+    type: number
+    default: 2
+  - name: rampup
+    type: number
+    default: 1
+  - name: loops
+    type: number
+    default: 1
+  - name: duration
+    type: number
+    default: 30
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Performance
+    displayName: Performance quality gate
+    timeoutInMinutes: 70
+    steps:
+      - checkout: self
+        clean: true
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: '3.12'
+          addToPath: true
+      - task: JavaToolInstaller@0
+        inputs:
+          versionSpec: '17'
+          jdkArchitectureOption: x64
+          jdkSourceOption: PreInstalled
+      - bash: |
+          set -e
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+        displayName: Install dependencies and run unit tests
+      - bash: |
+          set -e
+          bash scripts/install_jmeter.sh "$(Agent.TempDirectory)/jmeter"
+          echo "##vso[task.prependpath]$(Agent.TempDirectory)/jmeter/apache-jmeter-5.6.3/bin"
+        displayName: Install JMeter
+      - bash: |
+          set -e
+          args=(--scenario "$SCENARIO" --users "$USERS" --rampup "$RAMPUP" --output "$(Build.ArtifactStagingDirectory)/performance")
+          if [[ "$SCENARIO" == stress || "$SCENARIO" == endurance ]]; then
+            args+=(--duration "$DURATION")
+          else
+            args+=(--loops "$LOOPS")
+          fi
+          bash scripts/run_tests.sh "${args[@]}"
+        displayName: Execute JMeter and validate performance
+        env:
+          SCENARIO: ${{ parameters.scenario }}
+          USERS: ${{ parameters.users }}
+          RAMPUP: ${{ parameters.rampup }}
+          LOOPS: ${{ parameters.loops }}
+          DURATION: ${{ parameters.duration }}
+      - task: PublishPipelineArtifact@1
+        condition: always()
+        inputs:
+          targetPath: '$(Build.ArtifactStagingDirectory)'
+          artifact: performance-reports
+          publishLocation: pipeline
+        displayName: Publish reports even if gate fails
