@@ -1,4 +1,5 @@
-[README.md](https://github.com/user-attachments/files/36596270/README.md)# PerfPipeline — Automated Performance Testing with JMeter and CI/CD
+# PerfPipeline — Automated Performance Testing with JMeter and CI/CD
+[README.md](https://github.com/user-attachments/files/36596270/README.md)
 
 A lightweight, end-to-end performance testing framework for a simulated e-commerce REST API. Built to demonstrate the core skills of an early-career performance test engineer: realistic API journeys, token correlation, CSV parameterisation, non-GUI JMeter execution, performance reporting and automated quality gates.
 
